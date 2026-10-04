@@ -1,0 +1,39 @@
+# Blueprint do Render: publica a plataforma a partir deste repositório do GitHub.
+# No Render: New → Blueprint → escolha o repositório. O passo a passo completo, incluindo o
+# banco de dados gratuito no Neon, está em docs/implantacao.md.
+services:
+  - type: web
+    name: engrama
+    runtime: docker
+    # "free" hiberna após 15 min sem acesso (o primeiro acesso depois disso leva ~1 min).
+    # Durante o estudo com participantes, prefira "0.5c-512mb", que fica sempre ligado.
+    plan: free
+    # Perto do banco no Neon (AWS us-east-1, N. Virginia): cada página faz várias consultas.
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Verificação leve, que não consulta o banco (deixa o Neon hibernar quando ninguém usa).
+    healthCheckPath: /api/health/live
+    # Publica uma nova versão só depois que os testes automáticos do GitHub passarem.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Pedidos no momento da criação (não ficam gravados no repositório):
+      - key: DATABASE_URL # string de conexão do Neon
+        sync: false
+      - key: LLM_PROVIDER # openai, anthropic, gemini ou openai-compatible (vazio = modo demonstração)
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL # opcional: fixe o modelo usado no estudo
+        sync: false
+      - key: RESEARCHER_EMAILS # seu e-mail: vira conta de pesquisador ao se cadastrar
+        sync: false
+      - key: INVITE_CODE # código que os participantes informam no cadastro
+        sync: false
+      # Definidos aqui:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: REGISTRATION_OPEN
+        value: 'true'

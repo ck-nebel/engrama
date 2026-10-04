@@ -1,0 +1,15 @@
+@startuml estados-cartao
+!include _estilo.iuml
+hide empty description
+[*] --> Novo : gerada pela IA ou\ncriada pelo estudante
+Novo --> Aprendendo : primeira revisão
+Aprendendo --> Jovem : intervalo ≥ 6 dias
+Jovem --> Maduro : intervalo ≥ 21 dias
+Jovem --> Aprendendo : nota < 3 (lapso)
+Maduro --> Aprendendo : nota < 3 (lapso)
+Novo --> Suspenso : suspensa
+Aprendendo --> Suspenso
+Jovem --> Suspenso
+Maduro --> Suspenso
+Suspenso --> Aprendendo : reativada
+@enduml

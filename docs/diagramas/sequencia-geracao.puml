@@ -1,0 +1,39 @@
+@startuml sequencia-geracao
+!include _estilo.iuml
+autonumber
+actor "Estudante" as E
+participant "SPA" as W
+participant "API" as A
+participant "Módulo\ngeneration" as G
+participant "Provedor\nde IA" as L
+database "PostgreSQL" as D
+E -> W : cola o texto ou escolhe um arquivo
+opt arquivo PDF, DOCX, TXT ou Markdown
+  W -> A : POST /api/materials/extract
+  A --> W : texto extraído, título e nº de perguntas sugeridos
+end
+E -> W : revisa o texto e as opções de geração
+W -> A : POST /api/materials
+A -> D : INSERT materials
+A --> W : 201 material
+W -> A : POST /api/materials/:id/generate
+A -> D : INSERT generation_jobs (queued)
+A --> W : 202 tarefa
+par processamento em segundo plano
+  A -> G : executar tarefa
+  G -> G : dividir o texto; distribuir níveis de Bloom e tipos
+  loop cada parte do texto
+    G -> L : prompt + esquema JSON
+    L --> G : perguntas em JSON
+    G -> G : validar esquema (Zod); fidelidade e duplicatas;\nembaralhar alternativas
+    G -> D : INSERT cards; UPDATE progresso
+  end
+  G -> D : UPDATE tarefa (tokens, latência, descartes)
+else acompanhamento pela tela
+  loop a cada 1,5 s enquanto a tarefa está ativa
+    W -> A : GET /api/materials/:id
+    A --> W : progresso
+  end
+end
+W --> E : perguntas criadas
+@enduml

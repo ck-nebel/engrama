@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: engrama
+          POSTGRES_PASSWORD: engrama
+          POSTGRES_DB: engrama_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U engrama"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://engrama:engrama@localhost:5432/engrama_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      # Testes unitários e de integração (API) + testes unitários do front-end
+      - run: npm test
+      - run: npm run build
+      # Testes de ponta a ponta no navegador (API em modo produção servindo o front-end)
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+      # Script de análise estatística
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r research/requirements.txt
+      - run: python -m unittest test_analise.py
+        working-directory: research

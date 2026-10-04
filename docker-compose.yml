@@ -1,0 +1,45 @@
+# Sobe a plataforma completa (PostgreSQL + Engrama) com um comando:
+#   cp .env.example .env    # defina JWT_SECRET e, se quiser, o provedor de IA
+#   docker compose up -d --build
+# Acesse http://localhost:3333
+#
+# Para publicar com HTTPS (domínio próprio), veja docs/implantacao.md e docker-compose.https.yml.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: engrama
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-engrama}
+      POSTGRES_DB: engrama
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U engrama -d engrama']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Com HTTPS (proxy na frente), use APP_PORT=127.0.0.1:3333 para não expor a porta diretamente.
+      - '${APP_PORT:-3333}:3333'
+    # Todas as variáveis do .env (provedor de IA, limites, pesquisa...) chegam ao contêiner;
+    # as definidas abaixo têm prioridade.
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      DATABASE_URL: postgres://engrama:${POSTGRES_PASSWORD:-engrama}@db:5432/engrama
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no arquivo .env (mínimo de 32 caracteres)}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:3333}
+
+volumes:
+  pgdata:

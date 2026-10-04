@@ -1,0 +1,23 @@
+@startuml implantacao
+!include _estilo.iuml
+!pragma layout smetana
+node "Dispositivo do estudante" {
+  [Navegador\n(SPA React)] as NAV
+}
+node "GitHub" {
+  artifact "Repositório\n(código-fonte)" as REPO
+  [GitHub Actions\nformatação, tipos, testes,\nbuild e testes E2E] as CI
+}
+node "Render (serviço web)" {
+  node "Contêiner Docker" {
+    [Node.js 22\nAPI Express + SPA compilada] as APP
+  }
+}
+database "Neon\nPostgreSQL gerenciado" as NEON
+cloud "API do provedor de LLM" as LLMAPI
+NAV --> APP : HTTPS
+REPO --> CI : push
+CI --> APP : implanta após os testes\n(autoDeployTrigger: checksPass)
+APP --> NEON : SQL (TLS)
+APP --> LLMAPI : HTTPS
+@enduml

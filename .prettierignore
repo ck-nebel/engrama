@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+apps/api/drizzle
+research/resultado
+*.md
+package-lock.json
+research/simulacao/resultado_complementar

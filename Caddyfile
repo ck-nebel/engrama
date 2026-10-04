@@ -1,0 +1,6 @@
+# Proxy HTTPS (usado por docker-compose.https.yml). O Caddy obtém e renova o
+# certificado automaticamente para o domínio definido em DOMAIN no .env.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3333
+}

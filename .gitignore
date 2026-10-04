@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Front-end / testes E2E
+apps/web/test-results/
+apps/web/playwright-report/
+
+# Análise estatística
+research/exportacao/
+research/resultado/
+research/__pycache__/
+
+# Cópias de segurança do banco
+backups/
+
+# Coorte simulada (gerada pelos scripts)
+research/simulacao/dados/
+research/simulacao/resultado/

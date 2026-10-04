@@ -1,0 +1,101 @@
+@startuml er-estudo
+!include _estilo.iuml
+!pragma layout smetana
+hide circle
+hide methods
+skinparam ClassFontSize 12
+entity "users" as users {
+  * id : uuid <<PK>>
+  --
+  name, email <<UK>>
+  password_hash
+  role : student | evaluator | researcher
+  participant_code <<UK>>
+  study_group : experimental | control
+  course_modality : presencial | ead
+  timezone, day_start_hour
+  new_cards_per_day, max_reviews_per_day
+  consent_at
+}
+entity "materials" as materials {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  title, subject, content
+  source_type, word_count
+  evaluation_pool
+  copied_from_id <<FK>>
+}
+entity "generation_jobs" as jobs {
+  * id : uuid <<PK>>
+  --
+  material_id <<FK>>
+  status, provider, model
+  prompt_version, params
+  questions_created / rejected
+  rejection_reasons
+  input/output_tokens, latency_ms
+}
+entity "cards" as cards {
+  * id : uuid <<PK>>
+  --
+  material_id <<FK>>, generation_job_id <<FK>>
+  type, bloom_level, difficulty, topic
+  question, options, correct_option, answer
+  explanation, source_excerpt, fidelity_score
+  repetitions, ease_factor, interval_days
+  due_at, lapses, status, flagged
+}
+entity "study_sessions" as sessions {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  mode : scheduled | practice
+  card_ids (fila intercalada)
+  started_at, ended_at
+}
+entity "reviews" as reviews {
+  * id : uuid <<PK>>
+  --
+  card_id <<FK>>, session_id <<FK>>
+  is_correct, grading_score
+  response_time_ms
+  suggested_quality, quality
+  is_redrill, is_practice
+  prev_/new_ repetitions, EF, interval
+  days_late, predicted_recall
+}
+entity "study_groups" as groups {
+  * id : uuid <<PK>>
+  --
+  name, description
+  invite_code <<UK>>
+  owner_id <<FK>>
+  weekly_goal_days
+}
+entity "study_group_members" as members {
+  * group_id <<FK>>
+  * user_id <<FK>>
+  --
+  joined_at
+}
+entity "study_group_materials" as shares {
+  * id : uuid <<PK>>
+  --
+  group_id <<FK>>, material_id <<FK>>
+  shared_by_id <<FK>>, shared_at
+}
+users ||--o{ materials
+users ||--o{ sessions
+materials ||--o{ jobs
+materials ||--o{ cards
+jobs |o--o{ cards
+cards ||--o{ reviews
+sessions |o--o{ reviews
+users ||--o{ groups : responsável
+groups ||--o{ members
+users ||--o{ members
+groups ||--o{ shares
+materials ||--o{ shares
+materials |o--o{ materials : cópia
+@enduml

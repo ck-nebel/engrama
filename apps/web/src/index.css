@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tokens de interface (claro/escuro). Os componentes usam papéis
+ * (bg-surface, text-muted, border-line...) e nunca cores fixas, para que o
+ * tema escuro seja apenas a troca destes valores.
+ */
+:root {
+  color-scheme: light;
+  --app-bg: #f5f5fa;
+  --app-surface: #ffffff;
+  --app-surface-2: #f0f0f7;
+  --app-surface-3: #e7e7f1;
+  --app-border: #e2e2ec;
+  --app-fg: #16162a;
+  --app-muted: #585873;
+  --app-subtle: #85859e;
+  --app-primary: #4f46e5;
+  --app-primary-hover: #4338ca;
+  --app-primary-fg: #ffffff;
+  --app-primary-soft: #ecebfe;
+  --app-primary-soft-fg: #3730a3;
+  --app-success: #15803d;
+  --app-success-soft: #dcfce7;
+  --app-danger: #c62828;
+  --app-danger-soft: #fdecec;
+  --app-warning: #a15c07;
+  --app-warning-soft: #fef3c7;
+  --app-info: #0369a1;
+  --app-info-soft: #e0f2fe;
+  --app-ring: #818cf8;
+  --app-shadow: 0 1px 2px rgb(22 22 42 / 0.04), 0 4px 16px -4px rgb(22 22 42 / 0.06);
+
+  /* Paleta de dados (instância documentada, validada contra estas superfícies). */
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-ord-1: #86b6ef;
+  --viz-ord-2: #5598e7;
+  --viz-ord-3: #2a78d6;
+  --viz-ord-4: #1c5cab;
+  --viz-good: #0ca30c;
+  --viz-critical: #d03b3b;
+  --viz-warning: #fab219;
+  --viz-grid: #ececf3;
+  --viz-axis: #c9c9d6;
+  --viz-text: #6b6b85;
+  --viz-seq-0: #f0f0f7;
+  --viz-seq-1: #cde2fb;
+  --viz-seq-2: #9ec5f4;
+  --viz-seq-3: #5598e7;
+  --viz-seq-4: #2a78d6;
+  --viz-seq-5: #1c5cab;
+}
+
+.dark {
+  color-scheme: dark;
+  --app-bg: #0c0c16;
+  --app-surface: #15152a;
+  --app-surface-2: #1c1c36;
+  --app-surface-3: #25254a;
+  --app-border: #2a2a48;
+  --app-fg: #ececf7;
+  --app-muted: #a6a6c4;
+  --app-subtle: #7c7c9c;
+  --app-primary: #8b85ff;
+  --app-primary-hover: #a5a0ff;
+  --app-primary-fg: #0c0c16;
+  --app-primary-soft: #262350;
+  --app-primary-soft-fg: #c7c4ff;
+  --app-success: #4ade80;
+  --app-success-soft: #10301d;
+  --app-danger: #f87171;
+  --app-danger-soft: #3b1618;
+  --app-warning: #fbbf24;
+  --app-warning-soft: #372a0c;
+  --app-info: #38bdf8;
+  --app-info-soft: #0c2a3b;
+  --app-ring: #6366f1;
+  --app-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -4px rgb(0 0 0 / 0.4);
+
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-ord-1: #184f95;
+  --viz-ord-2: #256abf;
+  --viz-ord-3: #3987e5;
+  --viz-ord-4: #86b6ef;
+  --viz-grid: #24243f;
+  --viz-axis: #3a3a5c;
+  --viz-text: #9a9ab8;
+  --viz-seq-0: #1c1c36;
+  --viz-seq-1: #104281;
+  --viz-seq-2: #1c5cab;
+  --viz-seq-3: #2a78d6;
+  --viz-seq-4: #5598e7;
+  --viz-seq-5: #9ec5f4;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-bg: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-surface-2: var(--app-surface-2);
+  --color-surface-3: var(--app-surface-3);
+  --color-line: var(--app-border);
+  --color-fg: var(--app-fg);
+  --color-muted: var(--app-muted);
+  --color-subtle: var(--app-subtle);
+  --color-primary: var(--app-primary);
+  --color-primary-hover: var(--app-primary-hover);
+  --color-primary-fg: var(--app-primary-fg);
+  --color-primary-soft: var(--app-primary-soft);
+  --color-primary-soft-fg: var(--app-primary-soft-fg);
+  --color-success: var(--app-success);
+  --color-success-soft: var(--app-success-soft);
+  --color-danger: var(--app-danger);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-warning: var(--app-warning);
+  --color-warning-soft: var(--app-warning-soft);
+  --color-info: var(--app-info);
+  --color-info-soft: var(--app-info-soft);
+  --color-ring: var(--app-ring);
+  --shadow-card: var(--app-shadow);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--app-bg);
+    color: var(--app-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible {
+    outline: 2px solid var(--app-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--app-primary-soft);
+  }
+}
+
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-material {
+    white-space: pre-wrap;
+    line-height: 1.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

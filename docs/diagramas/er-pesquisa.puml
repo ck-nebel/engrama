@@ -1,0 +1,72 @@
+@startuml er-pesquisa
+!include _estilo.iuml
+!pragma layout smetana
+hide circle
+hide methods
+skinparam ClassFontSize 12
+entity "users" as users {
+  * id : uuid <<PK>>
+  --
+  participant_code, role, study_group
+}
+entity "cards" as cards {
+  * id : uuid <<PK>>
+  --
+  question, bloom_level, fidelity_score
+}
+entity "sus_responses" as sus {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  answers (10 itens), score (0–100)
+}
+entity "question_evaluations" as evals {
+  * id : uuid <<PK>>
+  --
+  card_id <<FK>>, evaluator_id <<FK>>
+  relevance, fidelity, clarity (1–5)
+  difficulty_adequacy (1–5)
+  bloom_agrees, suggested_bloom
+}
+entity "retention_tests" as tests {
+  * id : uuid <<PK>>
+  --
+  title, source_text
+  generation_status
+}
+entity "retention_test_items" as items {
+  * id : uuid <<PK>>
+  --
+  test_id <<FK>>, position
+  type, bloom_level, question, answer
+}
+entity "retention_test_assignments" as assign {
+  * id : uuid <<PK>>
+  --
+  test_id <<FK>>, user_id <<FK>>
+  open_phase : closed | pre | post
+}
+entity "retention_test_attempts" as attempts {
+  * id : uuid <<PK>>
+  --
+  assignment_id <<FK>>
+  phase : pre | post
+  score (0–1), total
+}
+entity "retention_test_answers" as answers {
+  * id : uuid <<PK>>
+  --
+  attempt_id <<FK>>, item_id <<FK>>
+  is_correct, score, grading_method
+  overridden_by_id <<FK>>
+}
+users ||--o{ sus
+users ||--o{ evals : avalia
+cards ||--o{ evals
+tests ||--o{ items
+tests ||--o{ assign
+users ||--o{ assign
+assign ||--o{ attempts
+attempts ||--o{ answers
+items ||--o{ answers
+@enduml

@@ -1,0 +1,26 @@
+# Publicação com HTTPS automático (Caddy + Let's Encrypt).
+# Pré-requisitos: um domínio apontando para o IP do servidor e as portas 80 e 443 liberadas.
+# No .env: DOMAIN=engrama.seudominio.com.br, COOKIE_SECURE=true,
+#          CLIENT_ORIGIN=https://engrama.seudominio.com.br e APP_PORT=127.0.0.1:3333
+#
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: '${DOMAIN:?Defina DOMAIN no arquivo .env, por exemplo engrama.seudominio.com.br}'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

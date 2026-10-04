@@ -1,0 +1,50 @@
+@startuml casos-de-uso
+!include _estilo.iuml
+!pragma layout smetana
+left to right direction
+actor "Estudante" as E
+actor "Pesquisador" as P
+actor "Avaliador\n(especialista)" as AV
+actor "Provedor de IA\n(API de LLM)" as IA
+rectangle "Plataforma Engrama" {
+  usecase "Cadastrar-se e entrar\n(aceite do termo)" as UC1
+  usecase "Enviar material\n(texto, PDF, DOCX,\nTXT, Markdown)" as UC2
+  usecase "Gerar perguntas" as UC3
+  usecase "Validar esquema e\nfidelidade ao texto" as UC3a
+  usecase "Revisar, editar ou\nsinalizar perguntas" as UC4
+  usecase "Estudar a sessão do dia\n(SM-2 e intercalação)" as UC5
+  usecase "Responder e receber\ncorreção imediata" as UC5a
+  usecase "Confirmar a nota\nde 0 a 5" as UC5b
+  usecase "Praticar livremente" as UC6
+  usecase "Consultar calendário\ne progresso" as UC7
+  usecase "Participar de\ngrupo de estudo" as UC8
+  usecase "Compartilhar ou importar\nmaterial no grupo" as UC8a
+  usecase "Responder testes de\nretenção e o SUS" as UC9
+  usecase "Exportar ou excluir\nos próprios dados" as UC10
+  usecase "Gerenciar participantes\n(experimental/controle)" as UC11
+  usecase "Criar e aplicar testes\nde retenção (pré/pós)" as UC12
+  usecase "Exportar dados da\npesquisa (CSV)" as UC13
+  usecase "Avaliar a qualidade\ndas perguntas" as UC14
+}
+E --> UC1
+E --> UC2
+E --> UC3
+E --> UC4
+E --> UC5
+E --> UC6
+E --> UC7
+E --> UC8
+E --> UC9
+E --> UC10
+UC3 ..> UC3a : <<include>>
+UC5 ..> UC5a : <<include>>
+UC5 ..> UC5b : <<include>>
+UC8a ..> UC8 : <<extend>>
+UC3 --> IA
+UC12 --> IA
+P --> UC11
+P --> UC12
+P --> UC13
+P --> UC14
+AV --> UC14
+@enduml

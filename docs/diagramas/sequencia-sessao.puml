@@ -1,0 +1,44 @@
+@startuml sequencia-sessao
+!include _estilo.iuml
+autonumber
+actor "Estudante" as E
+participant "SPA" as W
+participant "API" as A
+participant "Módulo\ngrading" as C
+participant "Módulo\nsrs" as S
+database "PostgreSQL" as D
+E -> W : Começar
+W -> A : POST /api/study/sessions
+A -> D : cartões vencidos e novos (limites diários)
+A -> S : ordenar por menor retenção e intercalar material/tópico
+A -> D : INSERT study_sessions (fila)
+A --> W : sessão
+loop cada pergunta
+  W --> E : exibe só o enunciado
+  E -> W : responde (ou "Não sei")
+  W -> A : POST /api/study/sessions/:id/answers
+  alt múltipla escolha ou verdadeiro/falso
+    A -> A : correção exata
+  else resposta curta
+    A -> C : corrigir com gabarito e pontos-chave
+    C --> A : veredito, nota parcial e comentário
+  end
+  A -> S : sugerir nota (acerto e tempo de resposta)
+  A -> D : INSERT reviews (resposta, tempo, retenção prevista)
+  A --> W : correção, explicação, trecho do material, nota sugerida
+  E -> W : confirma ou ajusta a nota (0 a 5)
+  W -> A : POST /api/study/reviews/:id/rate
+  alt primeira revisão do cartão no dia
+    A -> S : sm2(estado, nota)
+    S --> A : repetições, EF e intervalo
+    A -> D : UPDATE cards (próxima revisão)
+  else repetição no mesmo dia ou prática livre
+    A -> D : UPDATE reviews (agendamento inalterado)
+  end
+  opt nota menor que 4
+    W -> W : reinsere a pergunta adiante na fila (passo 7 do SM-2)
+  end
+end
+W -> A : POST /api/study/sessions/:id/finish
+A --> W : resumo da sessão
+@enduml

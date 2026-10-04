@@ -1,0 +1,27 @@
+@startuml sequencia-grupos
+!include _estilo.iuml
+autonumber
+actor "Ana\n(responsável)" as A
+actor "Bruno" as B
+participant "SPA" as W
+participant "API\nmódulo groups" as G
+database "PostgreSQL" as D
+A -> W : Criar grupo (nome, meta semanal)
+W -> G : POST /api/groups
+G -> D : INSERT grupo (código sorteado) e membro
+G --> W : 201 grupo e código de convite
+A --> B : envia o código
+B -> W : Entrar com código
+W -> G : POST /api/groups/join
+G -> D : confere limites; INSERT membro
+A -> W : Compartilhar um material
+W -> G : POST /api/groups/:id/materials
+B -> W : Importar para meus materiais
+W -> G : POST /api/groups/:id/materials/:shareId/import
+G -> D : INSERT cópia do material e dos\ncartões ativos (SM-2 zerado)
+G --> W : 201 material importado
+B -> W : abre o grupo
+W -> G : GET /api/groups/:id
+G -> D : resumo de atividade dos membros
+G --> W : membros, meta e materiais
+@enduml

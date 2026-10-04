@@ -1,0 +1,41 @@
+@startuml componentes
+!include _estilo.iuml
+!pragma layout smetana
+node "Navegador (computador ou celular)" {
+  [SPA React 19\npáginas · TanStack Query · Recharts] as SPA
+}
+node "Servidor Node.js 22 · Express 5 · TypeScript" {
+  [Middleware\nHelmet/CSP · limites · JWT] as MW
+  package "Módulos de negócio (rotas e serviços)" as MOD {
+    [auth · users] as AUTH
+    [materials] as MAT
+    [generation] as GEN
+    [study · cards] as STU
+    [stats] as STA
+    [groups] as GRP
+    [research] as RES
+  }
+  package "Serviços internos" as SVC {
+    [llm\nadaptadores] as LLM
+    [grading\ncorreção] as GRD
+    [srs\nSM-2 · intercalação\nretenção] as SRS
+  }
+  [Drizzle ORM] as ORM
+}
+database "PostgreSQL 16" as DB
+cloud "Provedores de LLM\nOpenAI · Anthropic\nGemini · compatíveis" as IA
+artifact "research/\nanalise.py" as PY
+SPA --> MW : REST · JSON
+MW --> MOD
+AUTH -[hidden]right- MAT
+MAT -[hidden]right- GEN
+GEN -[hidden]right- STU
+AUTH -[hidden]down- STA
+STA -[hidden]right- GRP
+GRP -[hidden]right- RES
+MOD --> SVC
+MOD --> ORM
+ORM --> DB : SQL
+LLM --> IA : HTTPS
+RES ..> PY : CSV
+@enduml
