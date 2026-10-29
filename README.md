@@ -225,6 +225,6 @@ engrama/
 - **Texto apenas**: imagens, fórmulas e tabelas dos PDFs não são interpretadas.
 - **Sem notificações**: lembretes por e-mail ou notificação do navegador ainda não existem; a aderência ao calendário depende de o participante abrir a plataforma.
 
-## Autoria e licença
+## Autoria
 
-Desenvolvido por Erick Pereira Camargo como parte do Trabalho de Graduação na FATEC Itapetininga. Nenhuma licença de uso foi definida ainda (`"license": "UNLICENSED"`): antes de publicar o código, escolha uma licença (por exemplo, MIT) de acordo com as regras da instituição.
+Desenvolvido por Erick Pereira Camargo como parte do Trabalho de Graduação na FATEC Itapetininga.
